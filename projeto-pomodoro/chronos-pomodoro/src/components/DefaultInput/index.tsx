@@ -1,22 +1,20 @@
-import type { ComponentProps } from 'react';
-import styles from './styles.module.css'; // 1. Importando o CSS Module
+import { forwardRef, InputHTMLAttributes } from 'react';
+import styles from './styles.module.css'; // Garante o vínculo com o CSS do seu componente
 
-type DefaultInputProps = {
-  id: string;
+interface DefaultInputProps extends InputHTMLAttributes<HTMLInputElement> {
   labelText: string;
-} & ComponentProps<'input'>;
-
-export function DefaultInput({
-  id,
-  type,
-  labelText,
-  ...rest
-}: DefaultInputProps) {
-  return (
-    <>
-      <label htmlFor={id}>{labelText}</label>
-      {/* 2. Aplicando a classe dinâmica gerada pelo CSS Module */}
-      <input className={styles.input} id={id} type={type} {...rest} />
-    </>
-  );
 }
+
+export const DefaultInput = forwardRef<HTMLInputElement, DefaultInputProps>(
+  ({ labelText, ...rest }, ref) => {
+    return (
+      <>
+        <label htmlFor={rest.id}>{labelText}</label>
+        <input ref={ref} {...rest} />
+      </>
+    );
+  }
+);
+
+// 🌟 O que faltava: Item obrigatório no Vite para não quebrar o app com forwardRef!
+DefaultInput.displayName = 'DefaultInput';

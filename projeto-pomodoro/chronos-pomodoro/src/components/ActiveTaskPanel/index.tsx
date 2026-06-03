@@ -1,19 +1,15 @@
 import { StopCircleIcon } from 'lucide-react';
 import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
+import { TaskActionTypes } from '../../contexts/TaskContext/TaskActions'; // Importado
 import { DefaultButton } from '../DefaultButton';
 
 export function ActiveTaskPanel() {
-  const { state, setState } = useTaskContext();
+  // Substituímos o setState pelo dispatch do useReducer
+  const { state, dispatch } = useTaskContext();
 
-  // Função que desativa o cronômetro e limpa a tarefa ativa
   function handleStopCountdown() {
-    setState((prevState) => {
-      return {
-        ...prevState,
-        activeTask: null,
-        secondsRemaining: 0,
-      };
-    });
+    // 🎯 Enviamos o sinal correto que o Reducer espera para limpar o estado
+    dispatch({ type: TaskActionTypes.INTERRUPT_TASK });
   }
 
   return (
@@ -24,6 +20,8 @@ export function ActiveTaskPanel() {
 
       <div className="formRow">
         <DefaultButton
+          aria-label="Interromper tarefa atual"
+          title="Interromper tarefa atual"
           icon={<StopCircleIcon />}
           color="red"
           type="button"

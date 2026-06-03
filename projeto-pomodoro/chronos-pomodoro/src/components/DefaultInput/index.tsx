@@ -1,4 +1,5 @@
-import { forwardRef, InputHTMLAttributes } from 'react';
+// 🎯 CORREÇÃO: Adicionado o 'type' antes do InputHTMLAttributes para o modo rigoroso da faculdade
+import { forwardRef, type InputHTMLAttributes } from 'react';
 import styles from './styles.module.css';
 
 interface DefaultInputProps extends InputHTMLAttributes<HTMLInputElement> {

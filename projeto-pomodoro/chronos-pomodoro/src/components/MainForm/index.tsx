@@ -1,15 +1,18 @@
 import { useRef } from 'react';
-import { PlayCircleIcon, StopCircleIcon } from 'lucide-react'; // 1. Importado StopCircleIcon (Prática 1)
+import { PlayCircleIcon, StopCircleIcon } from 'lucide-react';
 import { Cycles } from '../Cycles';
 import { DefaultButton } from '../DefaultButton';
 import { DefaultInput } from '../DefaultInput';
+import { Tips } from '../Tips';
 import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
 import { getNextCycle } from '../../utils/getNextCycle';
 import { getNextCycleType } from '../../utils/getNextCycleType';
+import { TaskActionTypes } from '../../contexts/TaskContext/TaskActions';
+import { TimerWorkerManager } from '../../workers/TimerWorkerManager'; // Importado o Manager
 import type { TaskModel } from '../../models/TaskModel';
 
 export function MainForm() {
-  const { state, setState } = useTaskContext();
+  const { state, dispatch } = useTaskContext();
   const taskNameInput = useRef<HTMLInputElement>(null);
 
   const nextCycle = getNextCycle(state.currentCycle);
@@ -39,39 +42,25 @@ export function MainForm() {
       type: nextCycleType,
     };
 
-    const secondsRemaining = newTask.duration * 60;
+    dispatch({ type: TaskActionTypes.START_TASK, payload: newTask });
 
-    setState((prevState) => {
-      return {
-        ...prevState,
-        activeTask: newTask,
-        currentCycle: nextCycle,
-        secondsRemaining: secondsRemaining,
-        tasks: [...prevState.tasks, newTask],
-      };
+    // 🎯 Bloco de teste temporário do Web Worker Singleton
+    const timerWorkerManager = TimerWorkerManager.getInstance();
+
+    timerWorkerManager.postMessage('FAVOR');
+    timerWorkerManager.postMessage('FALA_OI');
+    timerWorkerManager.postMessage('BLALBLA'); // Cai no default
+    timerWorkerManager.postMessage('FECHAR');
+
+    timerWorkerManager.onmessage((event) => {
+      console.log('PRINCIPAL recebeu:', event.data);
     });
 
     taskNameInput.current.value = '';
   }
 
-  // 🎯 2. Função para interromper a tarefa e salvar o momento exato no histórico (Prática 2 e 3)
   function handleInterruptTask() {
-    setState((prevState) => {
-      return {
-        ...prevState,
-        activeTask: null, // Remove a tarefa ativa do painel (Prática 2)
-        secondsRemaining: 0, // Zera os segundos totais (Prática 2)
-        formattedSecondsRemaining: '00:00', // Zera o texto do relógio (Prática 2)
-
-        // 🎯 Prática 3: Percorremos o array criando uma cópia segura e injetando o interruptDate
-        tasks: prevState.tasks.map((task) => {
-          if (prevState.activeTask && prevState.activeTask.id === task.id) {
-            return { ...task, interruptDate: Date.now() }; // Alvo encontrado!
-          }
-          return task; // Devolve as outras intactas
-        }),
-      };
-    });
+    dispatch({ type: TaskActionTypes.INTERRUPT_TASK });
   }
 
   return (
@@ -88,7 +77,7 @@ export function MainForm() {
       </div>
 
       <div className="formRow">
-        <p>Próximo intervalo é de {state.config[nextCycleType]}min</p>
+        <Tips />
       </div>
 
       {state.currentCycle > 0 && (
@@ -98,7 +87,6 @@ export function MainForm() {
       )}
 
       <div className="formRow">
-        {/* 🎯 3. Resolução do Bug de Reconciliação: checagens lógicas independentes (&&) (Prática 2) */}
         {!state.activeTask && (
           <DefaultButton
             aria-label="Iniciar nova tarefa"
@@ -112,11 +100,11 @@ export function MainForm() {
           <DefaultButton
             aria-label="Interromper tarefa atual"
             title="Interromper tarefa atual"
-            type="button" // Obrigatório para não disparar o form sozinho (Prática 1)
+            type="button"
             color="red"
             icon={<StopCircleIcon />}
             onClick={handleInterruptTask}
-            key="botao_button" // Chave única que força o React a recriar o elemento do zero (Prática 2)
+            key="botao_button"
           />
         )}
       </div>

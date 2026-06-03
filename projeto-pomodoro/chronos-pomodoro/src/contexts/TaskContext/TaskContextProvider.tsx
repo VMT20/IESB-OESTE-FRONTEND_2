@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useReducer } from 'react'; // 1. Importamos o useReducer
 import { initialTaskState } from './initialTaskState';
 import { TaskContext } from './TaskContext';
 
@@ -9,49 +9,59 @@ type TaskContextProviderProps = {
 export function TaskContextProvider({ children }: TaskContextProviderProps) {
   const [state, setState] = useState(initialTaskState);
 
-  // 🎯 1. Efeito que faz o cronômetro rodar direto da nuvem
+  // 🧹 2. Comentamos o useEffect antigo do cronômetro temporariamente para focar no conceito
+  /*
   useEffect(() => {
-    let interval: number;
-
-    // Se existir uma tarefa ativa, o cronômetro precisa rodar!
-    if (state.activeTask) {
-      interval = setInterval(() => {
-        setState((prevState) => {
-          const nextSeconds = prevState.secondsRemaining - 1;
-
-          // Se o tempo acabar, limpa o timer e zera a tarefa ativa
-          if (nextSeconds <= 0) {
-            clearInterval(interval);
-            return {
-              ...prevState,
-              activeTask: null,
-              secondsRemaining: 0,
-              formattedSecondsRemaining: '00:00',
-            };
-          }
-
-          // Formatação dos minutos e segundos (ex: 09:05)
-          const minutesAmount = Math.floor(nextSeconds / 60);
-          const secondsAmount = nextSeconds % 60;
-          const minutes = String(minutesAmount).padStart(2, '0');
-          const seconds = String(secondsAmount).padStart(2, '0');
-
-          return {
-            ...prevState,
-            secondsRemaining: nextSeconds,
-            formattedSecondsRemaining: `${minutes}:${seconds}`,
-          };
-        });
-      }, 1000);
-    }
-
-    // 🧹 Limpeza do intervalo ao parar a tarefa
-    return () => clearInterval(interval);
+    ... lógica do timer ...
   }, [state.activeTask]);
+  */
+
+  // 🎯 3. Criamos a estrutura básica do useReducer (O Contador)
+  const [numero, dispatch] = useReducer((state: number, action: string) => {
+    console.log('Estado atual:', state, '| Ação disparada:', action);
+
+    // O switch/case avalia qual botão deu a ordem e executa a matemática correta
+    switch (action) {
+      case 'INCREMENT':
+        return state + 1;
+      case 'DECREMENT':
+        return state - 1;
+      case 'INITIAL_STATE':
+        return 0;
+      default:
+        return state; // Fallback: se a ação não existir, devolve o estado intacto
+    }
+  }, 0); // 0 é o valor inicial do nosso contador
 
   return (
     <TaskContext.Provider value={{ state, setState }}>
-      {children}
+      {/* 🎯 4. Escondemos o {children} temporariamente e renderizamos o laboratório de testes */}
+      <div style={{ textAlign: 'center', color: '#fff', marginTop: '10rem', fontFamily: 'sans-serif' }}>
+        <h1>O número é: {numero}</h1>
+        
+        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem' }}>
+          <button 
+            style={{ padding: '0.75rem 1.5rem', cursor: 'pointer', fontWeight: 'bold' }}
+            onClick={() => dispatch('INCREMENT')}
+          >
+            Incrementar
+          </button>
+
+          <button 
+            style={{ padding: '0.75rem 1.5rem', cursor: 'pointer', fontWeight: 'bold' }}
+            onClick={() => dispatch('DECREMENT')}
+          >
+            Decrementar
+          </button>
+
+          <button 
+            style={{ padding: '0.75rem 1.5rem', cursor: 'pointer', fontWeight: 'bold', backgroundColor: '#e63838', color: '#fff', border: 'none' }}
+            onClick={() => dispatch('INITIAL_STATE')}
+          >
+            ZERAR
+          </button>
+        </div>
+      </div>
     </TaskContext.Provider>
   );
 }

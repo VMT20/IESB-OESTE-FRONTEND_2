@@ -1,86 +1,124 @@
-import { useRef } from 'react'; // 1. Importamos o useRef
-import { PlayCircleIcon } from 'lucide-react';
+import { useRef } from 'react';
+import { PlayCircleIcon, StopCircleIcon } from 'lucide-react'; // 1. Importado StopCircleIcon (Prática 1)
 import { Cycles } from '../Cycles';
 import { DefaultButton } from '../DefaultButton';
 import { DefaultInput } from '../DefaultInput';
 import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
+import { getNextCycle } from '../../utils/getNextCycle';
+import { getNextCycleType } from '../../utils/getNextCycleType';
 import type { TaskModel } from '../../models/TaskModel';
 
 export function MainForm() {
-  // 2. Puxamos o disparador do contexto global
-  const { setState } = useTaskContext();
-
-  // 3. Criamos a referência para "agarrar" o input do HTML
+  const { state, setState } = useTaskContext();
   const taskNameInput = useRef<HTMLInputElement>(null);
+
+  const nextCycle = getNextCycle(state.currentCycle);
+  const nextCycleType = getNextCycleType(nextCycle);
 
   function handleCreateNewTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    // 4. Verificação de segurança do TypeScript
     if (taskNameInput.current === null) return;
 
-    // 5. Pegamos o valor e removemos espaços inúteis das pontas
     const taskName = taskNameInput.current.value.trim();
 
-    // 6. Validação: impede o usuário de enviar uma tarefa vazia
     if (!taskName) {
       alert('Digite o nome da tarefa!');
       return;
     }
 
-    // 7. Montamos o objeto da nova tarefa baseada no nosso TaskModel
+    const dynamicDuration = state.config[nextCycleType];
+
     const newTask: TaskModel = {
-      id: Date.now().toString(), // ID único temporário
+      id: Date.now().toString(),
       name: taskName,
-      duration: 1, // Fixo temporariamente (1 minuto para testes rápidos)
-      startDate: Date.now(), // Timestamp numérico para ficar perfeito no LocalStorage
+      duration: dynamicDuration,
+      startDate: Date.now(),
       completedDate: null,
       interruptDate: null,
-      type: 'workTime', // Fixo temporariamente
+      type: nextCycleType,
     };
 
-    // Calculamos o total de segundos restantes baseados na duração da task
     const secondsRemaining = newTask.duration * 60;
 
-    // 8. Salvando a tarefa e ativando o cronômetro no Estado Global!
     setState((prevState) => {
       return {
         ...prevState,
         activeTask: newTask,
-        currentCycle: 1,
+        currentCycle: nextCycle,
         secondsRemaining: secondsRemaining,
-        // Adiciona a nova task mantendo o histórico anterior intacto
         tasks: [...prevState.tasks, newTask],
       };
     });
 
-    // 9. Limpamos o campo de texto após o envio bem-sucedido
     taskNameInput.current.value = '';
+  }
+
+  // 🎯 2. Função para interromper a tarefa e salvar o momento exato no histórico (Prática 2 e 3)
+  function handleInterruptTask() {
+    setState((prevState) => {
+      return {
+        ...prevState,
+        activeTask: null, // Remove a tarefa ativa do painel (Prática 2)
+        secondsRemaining: 0, // Zera os segundos totais (Prática 2)
+        formattedSecondsRemaining: '00:00', // Zera o texto do relógio (Prática 2)
+
+        // 🎯 Prática 3: Percorremos o array criando uma cópia segura e injetando o interruptDate
+        tasks: prevState.tasks.map((task) => {
+          if (prevState.activeTask && prevState.activeTask.id === task.id) {
+            return { ...task, interruptDate: Date.now() }; // Alvo encontrado!
+          }
+          return task; // Devolve as outras intactas
+        }),
+      };
+    });
   }
 
   return (
     <form onSubmit={handleCreateNewTask} className="form" action="">
       <div className="formRow">
-        {/* Passamos a nossa referência para o componente */}
         <DefaultInput
           ref={taskNameInput}
           labelText="task"
           id="meuInput"
           type="text"
           placeholder="No que você vai trabalhar agora?"
+          disabled={!!state.activeTask}
         />
       </div>
 
       <div className="formRow">
-        <p>Próximo intervalo é de 25min</p>
+        <p>Próximo intervalo é de {state.config[nextCycleType]}min</p>
       </div>
 
-      <div className="formRow">
-        <Cycles />
-      </div>
+      {state.currentCycle > 0 && (
+        <div className="formRow">
+          <Cycles />
+        </div>
+      )}
 
       <div className="formRow">
-        <DefaultButton icon={<PlayCircleIcon />} type="submit" />
+        {/* 🎯 3. Resolução do Bug de Reconciliação: checagens lógicas independentes (&&) (Prática 2) */}
+        {!state.activeTask && (
+          <DefaultButton
+            aria-label="Iniciar nova tarefa"
+            title="Iniciar nova tarefa"
+            type="submit"
+            icon={<PlayCircleIcon />}
+          />
+        )}
+
+        {!!state.activeTask && (
+          <DefaultButton
+            aria-label="Interromper tarefa atual"
+            title="Interromper tarefa atual"
+            type="button" // Obrigatório para não disparar o form sozinho (Prática 1)
+            color="red"
+            icon={<StopCircleIcon />}
+            onClick={handleInterruptTask}
+            key="botao_button" // Chave única que força o React a recriar o elemento do zero (Prática 2)
+          />
+        )}
       </div>
     </form>
   );

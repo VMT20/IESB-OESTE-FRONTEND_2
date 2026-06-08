@@ -1,15 +1,16 @@
 import { StopCircleIcon } from 'lucide-react';
 import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
-import { TaskActionTypes } from '../../contexts/TaskContext/TaskActions'; // Importado
+import { TaskActionTypes } from '../../contexts/TaskContext/TaskActions';
 import { DefaultButton } from '../DefaultButton';
+import { showMessage } from '../../adapters/showMessage'; // Importado o disparador
 
 export function ActiveTaskPanel() {
-  // Substituímos o setState pelo dispatch do useReducer
   const { state, dispatch } = useTaskContext();
 
   function handleStopCountdown() {
-    // 🎯 Enviamos o sinal correto que o Reducer espera para limpar o estado
+    showMessage.dismiss();
     dispatch({ type: TaskActionTypes.INTERRUPT_TASK });
+    showMessage.error('Tarefa interrompida!'); // 🎯 Notificação adicionada no clique real!
   }
 
   return (

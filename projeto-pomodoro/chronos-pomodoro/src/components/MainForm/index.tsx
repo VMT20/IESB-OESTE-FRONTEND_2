@@ -8,7 +8,7 @@ import { useTaskContext } from '../../contexts/TaskContext/useTaskContext';
 import { getNextCycle } from '../../utils/getNextCycle';
 import { getNextCycleType } from '../../utils/getNextCycleType';
 import { TaskActionTypes } from '../../contexts/TaskContext/TaskActions';
-import { TimerWorkerManager } from '../../workers/TimerWorkerManager'; // Importado o Manager
+import { showMessage } from '../../adapters/showMessage';
 import type { TaskModel } from '../../models/TaskModel';
 
 export function MainForm() {
@@ -18,15 +18,19 @@ export function MainForm() {
   const nextCycle = getNextCycle(state.currentCycle);
   const nextCycleType = getNextCycleType(nextCycle);
 
+  // 🎯 Captura o nome da última tarefa criada no array (Evita digitação repetitiva)
+  const lastTaskName = state.tasks[state.tasks.length - 1]?.name || '';
+
   function handleCreateNewTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    showMessage.dismiss();
 
     if (taskNameInput.current === null) return;
 
     const taskName = taskNameInput.current.value.trim();
 
     if (!taskName) {
-      alert('Digite o nome da tarefa!');
+      showMessage.warn('Digite o nome da tarefa!');
       return;
     }
 
@@ -43,29 +47,19 @@ export function MainForm() {
     };
 
     dispatch({ type: TaskActionTypes.START_TASK, payload: newTask });
-
-    // 🎯 Bloco de teste temporário do Web Worker Singleton
-    const timerWorkerManager = TimerWorkerManager.getInstance();
-
-    timerWorkerManager.postMessage('FAVOR');
-    timerWorkerManager.postMessage('FALA_OI');
-    timerWorkerManager.postMessage('BLALBLA'); // Cai no default
-    timerWorkerManager.postMessage('FECHAR');
-
-    timerWorkerManager.onmessage((event) => {
-      console.log('PRINCIPAL recebeu:', event.data);
-    });
-
-    taskNameInput.current.value = '';
+    showMessage.success('Tarefa iniciada com sucesso!');
   }
 
   function handleInterruptTask() {
+    showMessage.dismiss();
     dispatch({ type: TaskActionTypes.INTERRUPT_TASK });
+    showMessage.error('Tarefa interrompida!');
   }
 
   return (
     <form onSubmit={handleCreateNewTask} className="form" action="">
       <div className="formRow">
+        {/* 🎯 Injetado o defaultValue com o nome da última atividade */}
         <DefaultInput
           ref={taskNameInput}
           labelText="task"
@@ -73,6 +67,7 @@ export function MainForm() {
           type="text"
           placeholder="No que você vai trabalhar agora?"
           disabled={!!state.activeTask}
+          defaultValue={lastTaskName}
         />
       </div>
 

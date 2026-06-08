@@ -1,23 +1,22 @@
+import { useEffect } from 'react';
 import { Container } from '../../components/Container';
-import { CountDown } from '../../components/CountDown';
 import { MainForm } from '../../components/MainForm';
-import { ActiveTaskPanel } from '../../components/ActiveTaskPanel'; // Importado
 import { MainTemplate } from '../../templates/MainTemplate';
-import { useTaskContext } from '../../contexts/TaskContext/useTaskContext'; // Importado
+import { CountDown } from '../../components/CountDown';
 
 export function Home() {
-  // Puxamos o estado para saber o que renderizar na tela
-  const { state } = useTaskContext();
+  // 🎯 Define o título padrão da aplicação ao carregar a Home
+  useEffect(() => {
+    document.title = 'Chronos Pomodoro';
+  }, []);
 
   return (
     <MainTemplate>
       <Container>
         <CountDown />
       </Container>
-
       <Container>
-        {/* 🎯 Se houver uma activeTask exibe o painel do timer, senão exibe o formulário */}
-        {state.activeTask ? <ActiveTaskPanel /> : <MainForm />}
+        <MainForm />
       </Container>
     </MainTemplate>
   );

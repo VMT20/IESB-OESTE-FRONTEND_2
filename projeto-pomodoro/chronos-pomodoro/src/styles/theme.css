@@ -1,57 +1,78 @@
 :root {
-  --gray-100: #e6e9f0;
-  --gray-200: #cdd3e1;
-  --gray-300: #aab3cc;
-  --gray-400: #555f7d;
-  --gray-500: #454f6a;
-  --gray-600: #363d56;
-  --gray-700: #272f43;
-  --gray-800: #181f2e;
-  --gray-900: #0a0f1a;
+  /* 🌸 ESCALA DE CINZAS (Fundo cereja escuro para o modo Dark) */
+  --gray-100: #fdfafb; /* Quase branco (Textos principais) */
+  --gray-200: #f0dee5;
+  --gray-300: #d9b8c4; /* Textos secundários */
+  --gray-400: #a67c8e; /* 🎯 Cor das bolinhas inativas no Dark! */
+  --gray-500: #7a4f63;
+  --gray-600: #542b3d;
+  --gray-700: #361724;
+  --gray-800: #1f0b13; /* Fundo de inputs e cards */
+  --gray-900: #0f0509; /* Fundo geral da tela (Quase preto) */
 
-  --primary-light: #4de7b7;
-  --primary: #0da170;
-  --primary-dark: #065f46;
+  /* 🌸 CORES PRINCIPAIS (Sakura Pink) */
+  --primary-light: #ff8fa3;
+  --primary: #ff4d6d;
+  --primary-dark: #c9184a;
 
-  --link-color: #10b981;
-  --link-hover: #0b8a60;
+  /* LINKS */
+  --link-color: #ff4d6d;
+  --link-hover: #ff8fa3;
 
+  /* STATUS */
   --success: #22c55e;
   --warning: #eab308;
-  --error: #991b1b;
+  --error: #ef4444;
   --info: #0ea5e9;
 
-  --text-over-primary: #0a0f1a;
-  --text-over-primary-dark: #e6e9f0;
-  --text-over-primary-light: #0a0f1a;
-  --text-over-success: #0a0f1a;
-  --text-over-warning: #0a0f1a;
-  --text-over-error: #e6e9f0;
-  --text-over-info: #0a0f1a;
+  /* CONTRASTES (Cor do ícone dentro do botão) */
+  --text-over-primary: #ffffff;
+  --text-over-primary-dark: #ffffff;
+  --text-over-primary-light: #0f0509;
+  --text-over-success: #ffffff;
+  --text-over-warning: #0f0509;
+  --text-over-error: #ffffff;
+  --text-over-info: #ffffff;
 
-  --text-default: #e6e9f0;
-  --text-muted: #aab3cc;
+  /* 🎯 VARIÁVEIS SEMÂNTICAS (O segredo do professor) */
+  --text-default: var(--gray-100);
+  --text-muted: var(--gray-300);
 
-  --disabled: #555f7d;
-  --text-disabled: #aab3cc;
+  /* 🎯 AQUI ESTAVA O BUG DOS CÍRCULOS FANTASMAS! */
+  --disabled: var(--gray-400); 
+  --text-disabled: var(--gray-400);
 }
 
-/* Quando a tag :root (html) tiver o atributo data-theme='light',
-   essas variáveis irão sobrescrever as variáveis padrão (dark)! */
+/* Quando a tag :root (html) tiver o atributo data-theme='light' */
 :root[data-theme='light'] {
-  --gray-100: #0a0f1a;
-  --gray-200: #181f2e;
-  --gray-300: #272f43;
-  --gray-400: #363d56;
-  --gray-500: #454f6a;
-  --gray-600: #555f7d;
-  --gray-700: #aab3cc;
-  --gray-800: #cdd3e1;
-  --gray-900: #e6e9f0;
+  /* 🍓 ESCALA DE CINZAS INVERTIDA (Fundo claro e textos escuros) */
+  --gray-100: #0f0509; /* Textos principais super escuros */
+  --gray-200: #1f0b13;
+  --gray-300: #361724; /* Textos secundários */
+  --gray-400: #542b3d; /* 🎯 Cor das bolinhas inativas no Light! */
+  --gray-500: #7a4f63;
+  --gray-600: #a67c8e;
+  --gray-700: #d9b8c4;
+  --gray-800: #f4e1e8; /* Fundo de inputs e cards */
+  --gray-900: #fff5f8; /* Fundo geral da tela (Branco com toque morango) */
 
-  --text-default: #0a0f1a;
-  --text-muted: #272f43;
+  /* SEMÂNTICAS ATUALIZADAS PARA O CLARO */
+  --text-default: var(--gray-100);
+  --text-muted: var(--gray-300);
 
-  --link-color: #0b8a60;
-  --link-hover: #065f46;
+  --link-color: #c9184a;
+  --link-hover: #ff4d6d;
+}
+
+/* ==========================================================================
+   RESET BÁSICO (Para garantir que a fonte pegue a cor semântica)
+   ========================================================================== */
+body {
+  background-color: var(--gray-900);
+  color: var(--text-default);
+  font-family: 'Roboto', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, strong {
+  color: var(--text-default);
 }
